@@ -14,12 +14,11 @@ fun main() {
     val path = '.'
     val shelter = 'S'
 
-
-
     fun findShelter(
         point: Point,
-        map: Map<Point, VisitedObject>
-    ): Point? {
+        map: Map<Point, VisitedObject>,
+        step: Int
+    ): Pair<Point, Int>? {
 
         // look 4 directions
         val right = point + Right
@@ -33,15 +32,16 @@ fun main() {
 
         if (directions.isEmpty()) return null
 
-        val points: List<Point?> = directions.map { dir ->
+        val points: List<Pair<Point, Int>> = directions.mapNotNull { dir ->
             map[dir]?.visited = true
             if (map[dir]?.obj == Object.Shelter) {
-                return@map dir
+                dir to (step + 1)
+            } else {
+                findShelter(dir, map, step + 1)
             }
-            findShelter(dir, map)
         }
 
-        return points.filterNotNull().firstOrNull()
+        return points.firstOrNull()
     }
 
     fun solveRegion(region: List<String>): Int {
@@ -59,7 +59,8 @@ fun main() {
                     path -> Object.Path
                     else -> Object.Shelter
                 }
-                map[Point(x, y)] = VisitedObject(o)
+                val visited = (o == Object.Robot)
+                map[Point(x, y)] = VisitedObject(o, visited)
             }
         }
 
@@ -70,22 +71,16 @@ fun main() {
                 null
             }
         }
-        println(findShelter(
-            robotPositions.first()!!,
-            map
-        ))
-
-        return 1
+        return robotPositions
+            .mapNotNull { findShelter(it, map, 0) }
+            .sumOf { it.second }
     }
 
-
-    fun part1(input: String): Int {
-
+    fun part1(input: String): Long {
         val regions = input.split("\n\n")
-
-        solveRegion(regions[0].lines())
-
-        return 1
+        return regions
+            .map { solveRegion(it.lines()) }
+            .fold(1L) { acc, i -> acc * i }
     }
 
     fun part2(input: List<String>): Int {
