@@ -49,7 +49,7 @@ fun main() {
     }
 
 //    val input = readInput("Day03_test")
-    val input = readInput("Day03")
+    val input = readInputLines("Day03")
     part1(input).println()
     part2(input).println()
 }

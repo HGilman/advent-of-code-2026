@@ -61,6 +61,6 @@ fun main() {
     }
 
 //    println(part1(readInput("Day02")))
-    println(part2(readInput("Day02")))
+    println(part2(readInputLines("Day02")))
 }
 
